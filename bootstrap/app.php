@@ -11,7 +11,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Daftarkan alias 'admin' untuk middleware proteksi panel admin
+        $middleware->alias([
+            'admin'      => \App\Http\Middleware\AdminMiddleware::class,
+            'superadmin' => \App\Http\Middleware\SuperAdminMiddleware::class,
+        ]);
+
+        // Redirect unauthenticated ke /admin/login (bukan default /login)
+        $middleware->redirectGuestsTo('/admin/login');
+
+        // Redirect authenticated admin ke /admin jika mencoba akses halaman guest
+        $middleware->redirectUsersTo('/admin');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
