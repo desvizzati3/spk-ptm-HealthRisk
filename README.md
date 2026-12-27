@@ -72,7 +72,7 @@ php artisan serve
 
 Open http://127.0.0.1:8000. The admin area is at `/admin/login`.
 
-The seeder creates a default superadmin and admin account (see `database/seeders/DatabaseSeeder.php`) and fills in the Fuzzy AHP weights. **Change the default passwords before deploying anywhere.**
+The seeder creates a superadmin and an admin account and fills in the Fuzzy AHP weights. Set `SEED_SUPERADMIN_PASSWORD` and `SEED_ADMIN_PASSWORD` in `.env` before seeding; if they are empty, a random password is generated and printed once in the console.
 
 ## Disclaimer
 

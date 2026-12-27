@@ -6,17 +6,23 @@ use App\Models\Bobot;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // Passwords come from .env (SEED_SUPERADMIN_PASSWORD, SEED_ADMIN_PASSWORD).
+        // If they are not set, a random password is generated and shown once in the console.
+        $superadminPassword = $this->seedPassword('SEED_SUPERADMIN_PASSWORD', 'superadmin@spk-ptm.test');
+        $adminPassword      = $this->seedPassword('SEED_ADMIN_PASSWORD', 'admin@spk-ptm.test');
+
         // ── Akun superadmin default ────────────────────────────────
         User::firstOrCreate(
             ['email' => 'superadmin@spk-ptm.test'],
             [
                 'name'     => 'Super Administrator',
-                'password' => Hash::make('superadmin123'),
+                'password' => Hash::make($superadminPassword),
                 'role'     => 'superadmin',
             ]
         );
@@ -26,7 +32,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@spk-ptm.test'],
             [
                 'name'     => 'Administrator',
-                'password' => Hash::make('admin123'),
+                'password' => Hash::make($adminPassword),
                 'role'     => 'admin',
             ]
         );
@@ -67,5 +73,16 @@ foreach ($bobots as $row) {
 }
 
 
+    }
+
+    private function seedPassword(string $envKey, string $email): string
+    {
+        $password = env($envKey);
+        if (! $password) {
+            $password = Str::password(16);
+            $this->command?->warn("No {$envKey} set. Generated password for {$email} (applied only if the account is new): {$password}");
+        }
+
+        return $password;
     }
 }
